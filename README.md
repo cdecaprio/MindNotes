@@ -12,11 +12,11 @@ Aplicación personal para capturar y organizar notas, construida con **Laravel 1
 - Carpetas y etiquetas como entidades propias: crear, renombrar, colorear y eliminar, con recuento de notas y filtros en el listado.
 - Favoritos con filtro rápido desde el menú y botón de estrella en cada nota.
 - Papelera con borrado suave, restauración y eliminación definitiva.
+- Mapa con Leaflet y OpenStreetMap: marcadores por nota, lista lateral y filtros por carpeta, etiqueta y favorito.
 - Dashboard con el total de notas, las notas de la semana y acceso rápido a las recientes.
-- 79 tests automatizados (Breeze + notas + carpetas + etiquetas + favoritos + papelera + perfil).
+- 85 tests automatizados (Breeze + notas + carpetas + etiquetas + favoritos + papelera + mapa + perfil).
 
 **Pendiente (próximas fases):**
-- Visualización de notas en un mapa.
 - Paginación y tests de frontend.
 - Traducción completa al español e i18n.
 
@@ -106,14 +106,15 @@ Si añades una vista Inertia nueva, ejecuta `npm run build` antes de `php artisa
 - `app/Http/Controllers/NotesController.php`, `FolderController.php` y `TagController.php` — controladores.
 - `app/Http/Requests/` — validación de formularios de carpetas y etiquetas.
 - `resources/js/Pages/Dashboard.vue` — pantalla principal.
-- `resources/js/Pages/Notes/` — vistas del CRUD (Index, Create, Show, Edit, Trash).
+- `resources/js/Pages/Notes/` — vistas del CRUD (Index, Create, Show, Edit, Trash, Map).
 - `resources/js/Pages/Folders/` y `resources/js/Pages/Tags/` — vistas de carpetas y etiquetas.
 - `routes/web.php` — rutas de la aplicación.
 - `database/migrations/` — esquema de la base de datos.
-- `tests/Feature/` — tests de notas, carpetas, etiquetas, favoritos y papelera.
+- `tests/Feature/` — tests de notas, carpetas, etiquetas, favoritos, papelera y mapa.
 
 ## Notas de configuración
 
 - La verificación de correo está desactivada de facto: `User` no implementa `MustVerifyEmail`. Si la activas, el middleware `verified` empezará a aplicarse al dashboard.
 - `MAIL_MAILER=log` por defecto: los correos de reset/verificación se escriben en `storage/logs`, no se envían.
+- El mapa usa teselas de OpenStreetMap, así que necesita conexión a internet para cargar los tiles; los marcadores salen de `latitude` y `longitude` de cada nota.
 - El frontend usa el paquete npm `ziggy-js` para las rutas; el paquete Composer `tightenco/ziggy` genera la definición global con `@routes` en `resources/views/app.blade.php`.

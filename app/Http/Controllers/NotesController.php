@@ -5,6 +5,8 @@ namespace App\Http\Controllers;
 use App\Models\Folder;
 use App\Models\Note;
 use App\Models\User;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 use Inertia\Inertia;
@@ -14,39 +16,35 @@ class NotesController extends Controller
     public function index(Request $request)
     {
         $user = $request->user();
-        $search = $request->string('search')->trim()->toString();
-        $folderId = $request->integer('folder_id') ?: null;
-        $tagId = $request->integer('tag_id') ?: null;
-        $favorite = $request->boolean('favorite');
+        $filters = $this->filtersFromRequest($request);
 
         $query = $user->notes()->with('tags')->latest();
-
-        if ($search !== '') {
-            $query->where(function ($query) use ($search) {
-                $query->where('title', 'like', "%{$search}%")
-                    ->orWhere('content', 'like', "%{$search}%")
-                    ->orWhere('folder', 'like', "%{$search}%");
-            });
-        }
-
-        if ($folderId) {
-            $query->where('folder_id', $folderId);
-        }
-
-        if ($tagId) {
-            $query->whereHas('tags', fn ($query) => $query->where('tags.id', $tagId));
-        }
-
-        if ($favorite) {
-            $query->where('is_favorite', true);
-        }
+        $this->applyFilters($query, $filters);
 
         return Inertia::render('Notes/Index', [
             'notes' => $query->get(),
-            'search' => $search,
-            'folderId' => $folderId,
-            'tagId' => $tagId,
-            'favorite' => $favorite,
+            'search' => $filters['search'],
+            'folderId' => $filters['folder_id'],
+            'tagId' => $filters['tag_id'],
+            'favorite' => $filters['favorite'],
+            'folders' => $user->folders()->orderBy('name')->get(['id', 'name', 'color']),
+            'tags' => $user->tags()->orderBy('name')->get(['id', 'name', 'color']),
+        ]);
+    }
+
+    public function map(Request $request)
+    {
+        $user = $request->user();
+        $filters = $this->filtersFromRequest($request);
+
+        $query = $user->notes()->with('tags')->latest();
+        $this->applyFilters($query, $filters);
+
+        return Inertia::render('Notes/Map', [
+            'notes' => $query->get(),
+            'folderId' => $filters['folder_id'],
+            'tagId' => $filters['tag_id'],
+            'favorite' => $filters['favorite'],
             'folders' => $user->folders()->orderBy('name')->get(['id', 'name', 'color']),
             'tags' => $user->tags()->orderBy('name')->get(['id', 'name', 'color']),
         ]);
@@ -176,6 +174,48 @@ class NotesController extends Controller
         $note->forceDelete();
 
         return redirect()->route('notes.trash')->with('success', 'Nota eliminada definitivamente');
+    }
+
+    /**
+     * @return array{search: string, folder_id: int|null, tag_id: int|null, favorite: bool}
+     */
+    private function filtersFromRequest(Request $request): array
+    {
+        return [
+            'search' => $request->string('search')->trim()->toString(),
+            'folder_id' => $request->integer('folder_id') ?: null,
+            'tag_id' => $request->integer('tag_id') ?: null,
+            'favorite' => $request->boolean('favorite'),
+        ];
+    }
+
+    /**
+     * @param  Builder|HasMany<Note>  $query
+     * @param  array{search: string, folder_id: int|null, tag_id: int|null, favorite: bool}  $filters
+     */
+    private function applyFilters(Builder|HasMany $query, array $filters): void
+    {
+        if ($filters['search'] !== '') {
+            $search = $filters['search'];
+
+            $query->where(function ($query) use ($search) {
+                $query->where('title', 'like', "%{$search}%")
+                    ->orWhere('content', 'like', "%{$search}%")
+                    ->orWhere('folder', 'like', "%{$search}%");
+            });
+        }
+
+        if ($filters['folder_id']) {
+            $query->where('folder_id', $filters['folder_id']);
+        }
+
+        if ($filters['tag_id']) {
+            $query->whereHas('tags', fn ($query) => $query->where('tags.id', $filters['tag_id']));
+        }
+
+        if ($filters['favorite']) {
+            $query->where('is_favorite', true);
+        }
     }
 
     /**

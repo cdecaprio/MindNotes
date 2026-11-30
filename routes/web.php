@@ -34,8 +34,9 @@ Route::middleware('auth')->group(function () {
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
 
-    // Rutas para notas (la papelera va antes de /notes/{note})
+    // Rutas para notas (la papelera y el mapa van antes de /notes/{note})
     Route::get('/notes/trash', [NotesController::class, 'trash'])->name('notes.trash');
+    Route::get('/notes/map', [NotesController::class, 'map'])->name('notes.map');
     Route::get('/notes', [NotesController::class, 'index'])->name('notes.index');
     Route::get('/notes/create', [NotesController::class, 'create'])->name('notes.create');
     Route::post('/notes', [NotesController::class, 'store'])->name('notes.store');

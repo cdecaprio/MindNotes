@@ -8,6 +8,7 @@
     },
     "dependencies": {
         "axios": "^1.8.2",
+        "leaflet": "^1.9.4",
         "ziggy-js": "^2.7.0"
     },
     "devDependencies": {
