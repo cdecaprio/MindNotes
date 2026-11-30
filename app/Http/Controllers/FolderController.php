@@ -2,20 +2,29 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Concerns\PaginatesListings;
 use App\Http\Requests\StoreFolderRequest;
 use App\Http\Requests\UpdateFolderRequest;
 use App\Models\Folder;
+use Illuminate\Http\Request;
 use Inertia\Inertia;
 
 class FolderController extends Controller
 {
-    public function index()
+    use PaginatesListings;
+
+    public function index(Request $request)
     {
+        $listing = $this->paginateListing(
+            auth()->user()->folders()->withCount('notes')->orderBy('name'),
+            $request,
+        );
+
         return Inertia::render('Folders/Index', [
-            'folders' => auth()->user()->folders()
-                ->withCount('notes')
-                ->orderBy('name')
-                ->get(),
+            'folders' => $listing['items'],
+            'pagination' => $listing['pagination'],
+            'perPage' => $listing['perPage'],
+            'filters' => ['per_page' => $listing['perPage']],
         ]);
     }
 

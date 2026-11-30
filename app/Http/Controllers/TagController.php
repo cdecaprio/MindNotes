@@ -2,20 +2,29 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Concerns\PaginatesListings;
 use App\Http\Requests\StoreTagRequest;
 use App\Http\Requests\UpdateTagRequest;
 use App\Models\Tag;
+use Illuminate\Http\Request;
 use Inertia\Inertia;
 
 class TagController extends Controller
 {
-    public function index()
+    use PaginatesListings;
+
+    public function index(Request $request)
     {
+        $listing = $this->paginateListing(
+            auth()->user()->tags()->withCount('notes')->orderBy('name'),
+            $request,
+        );
+
         return Inertia::render('Tags/Index', [
-            'tags' => auth()->user()->tags()
-                ->withCount('notes')
-                ->orderBy('name')
-                ->get(),
+            'tags' => $listing['items'],
+            'pagination' => $listing['pagination'],
+            'perPage' => $listing['perPage'],
+            'filters' => ['per_page' => $listing['perPage']],
         ]);
     }
 

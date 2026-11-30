@@ -13,11 +13,12 @@ Aplicación personal para capturar y organizar notas, construida con **Laravel 1
 - Favoritos con filtro rápido desde el menú y botón de estrella en cada nota.
 - Papelera con borrado suave, restauración y eliminación definitiva.
 - Mapa con Leaflet y OpenStreetMap: marcadores por nota, lista lateral y filtros por carpeta, etiqueta y favorito.
+- Paginación en notas, papelera, carpetas y etiquetas (5, 10, 25 o 50 por página) que conserva los filtros activos.
 - Dashboard con el total de notas, las notas de la semana y acceso rápido a las recientes.
-- 85 tests automatizados (Breeze + notas + carpetas + etiquetas + favoritos + papelera + mapa + perfil).
+- 91 tests automatizados (Breeze + notas + carpetas + etiquetas + favoritos + papelera + mapa + paginación + perfil).
 
 **Pendiente (próximas fases):**
-- Paginación y tests de frontend.
+- Tests de frontend.
 - Traducción completa al español e i18n.
 
 ## Requisitos
@@ -110,7 +111,7 @@ Si añades una vista Inertia nueva, ejecuta `npm run build` antes de `php artisa
 - `resources/js/Pages/Folders/` y `resources/js/Pages/Tags/` — vistas de carpetas y etiquetas.
 - `routes/web.php` — rutas de la aplicación.
 - `database/migrations/` — esquema de la base de datos.
-- `tests/Feature/` — tests de notas, carpetas, etiquetas, favoritos, papelera y mapa.
+- `tests/Feature/` — tests de notas, carpetas, etiquetas, favoritos, papelera, mapa y paginación.
 
 ## Notas de configuración
 

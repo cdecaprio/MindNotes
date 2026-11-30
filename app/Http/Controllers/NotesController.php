@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Concerns\PaginatesListings;
 use App\Models\Folder;
 use App\Models\Note;
 use App\Models\User;
@@ -13,6 +14,8 @@ use Inertia\Inertia;
 
 class NotesController extends Controller
 {
+    use PaginatesListings;
+
     public function index(Request $request)
     {
         $user = $request->user();
@@ -21,8 +24,13 @@ class NotesController extends Controller
         $query = $user->notes()->with('tags')->latest();
         $this->applyFilters($query, $filters);
 
+        $listing = $this->paginateListing($query, $request);
+
         return Inertia::render('Notes/Index', [
-            'notes' => $query->get(),
+            'notes' => $listing['items'],
+            'pagination' => $listing['pagination'],
+            'perPage' => $listing['perPage'],
+            'filters' => $this->filtersForLinks($filters, $listing['perPage']),
             'search' => $filters['search'],
             'folderId' => $filters['folder_id'],
             'tagId' => $filters['tag_id'],
@@ -147,10 +155,18 @@ class NotesController extends Controller
         );
     }
 
-    public function trash()
+    public function trash(Request $request)
     {
+        $listing = $this->paginateListing(
+            auth()->user()->notes()->onlyTrashed()->with('tags')->latest(),
+            $request,
+        );
+
         return Inertia::render('Notes/Trash', [
-            'notes' => auth()->user()->notes()->onlyTrashed()->with('tags')->latest()->get(),
+            'notes' => $listing['items'],
+            'pagination' => $listing['pagination'],
+            'perPage' => $listing['perPage'],
+            'filters' => ['per_page' => $listing['perPage']],
         ]);
     }
 
@@ -186,6 +202,21 @@ class NotesController extends Controller
             'folder_id' => $request->integer('folder_id') ?: null,
             'tag_id' => $request->integer('tag_id') ?: null,
             'favorite' => $request->boolean('favorite'),
+        ];
+    }
+
+    /**
+     * @param  array{search: string, folder_id: int|null, tag_id: int|null, favorite: bool}  $filters
+     * @return array<string, mixed>
+     */
+    private function filtersForLinks(array $filters, int $perPage): array
+    {
+        return [
+            'search' => $filters['search'] !== '' ? $filters['search'] : null,
+            'folder_id' => $filters['folder_id'],
+            'tag_id' => $filters['tag_id'],
+            'favorite' => $filters['favorite'] ? 1 : null,
+            'per_page' => $perPage,
         ];
     }
 

@@ -1,10 +1,14 @@
 <script setup>
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout.vue';
+import Pagination from '@/Components/Pagination.vue';
 import { Head, Link, router } from '@inertiajs/vue3';
 import { ref } from 'vue';
 
 const props = defineProps({
     notes: Array,
+    pagination: { type: Object, required: true },
+    perPage: { type: Number, default: 10 },
+    filters: { type: Object, default: () => ({}) },
     search: String,
     folders: { type: Array, default: () => [] },
     tags: { type: Array, default: () => [] },
@@ -64,7 +68,8 @@ const hasFilters = () => Boolean(props.search || props.folderId || props.tagId |
                         {{ props.favorite ? 'Notas favoritas' : 'Mis notas' }}
                     </h2>
                     <p class="mt-1 text-sm text-gray-600 dark:text-gray-400">
-                        {{ props.notes.length }} {{ props.notes.length === 1 ? 'nota encontrada' : 'notas encontradas' }}
+                        {{ props.pagination.total }}
+                        {{ props.pagination.total === 1 ? 'nota encontrada' : 'notas encontradas' }}
                     </p>
                 </div>
                 <div class="flex items-center gap-3">
@@ -199,5 +204,11 @@ const hasFilters = () => Boolean(props.search || props.folderId || props.tagId |
                 </div>
             </li>
         </ul>
+
+        <Pagination
+            :pagination="props.pagination"
+            route-name="notes.index"
+            :filters="props.filters"
+        />
     </AuthenticatedLayout>
 </template>

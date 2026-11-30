@@ -1,9 +1,13 @@
 <script setup>
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout.vue';
+import Pagination from '@/Components/Pagination.vue';
 import { Head, Link, router } from '@inertiajs/vue3';
 
 const props = defineProps({
     folders: Array,
+    pagination: { type: Object, required: true },
+    perPage: { type: Number, default: 10 },
+    filters: { type: Object, default: () => ({}) },
 });
 
 const colorClasses = {
@@ -31,7 +35,8 @@ const deleteFolder = (folder) => {
                 <div>
                     <h2 class="text-2xl font-bold leading-tight text-gray-900 dark:text-white">Mis carpetas</h2>
                     <p class="mt-1 text-sm text-gray-600 dark:text-gray-400">
-                        {{ props.folders.length }} {{ props.folders.length === 1 ? 'carpeta' : 'carpetas' }}
+                        {{ props.pagination.total }}
+                        {{ props.pagination.total === 1 ? 'carpeta' : 'carpetas' }}
                     </p>
                 </div>
                 <Link
@@ -116,5 +121,11 @@ const deleteFolder = (folder) => {
                 </div>
             </li>
         </ul>
+
+        <Pagination
+            :pagination="props.pagination"
+            route-name="folders.index"
+            :filters="props.filters"
+        />
     </AuthenticatedLayout>
 </template>
