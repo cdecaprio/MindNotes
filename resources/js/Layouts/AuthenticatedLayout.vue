@@ -13,7 +13,7 @@ const search = ref('');
 const navigation = computed(() => [
     { name: 'Dashboard', href: route('dashboard'), icon: 'home', current: page.url === '/dashboard' },
     { name: 'Notas', href: route('notes.index'), icon: 'document-text', current: page.url.startsWith('/notes') },
-    { name: 'Carpetas', href: '#', icon: 'folder', current: false },
+    { name: 'Carpetas', href: route('folders.index'), icon: 'folder', current: page.url.startsWith('/folders') },
     { name: 'Etiquetas', href: '#', icon: 'tag', current: false },
     { name: 'Favoritos', href: '#', icon: 'star', current: false },
     { name: 'Papelera', href: '#', icon: 'trash', current: false },

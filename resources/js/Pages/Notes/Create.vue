@@ -3,10 +3,14 @@ import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout.vue';
 import { Head, Link, useForm } from '@inertiajs/vue3';
 import { ref } from 'vue';
 
+const props = defineProps({
+    folders: Array,
+});
+
 const form = useForm({
     title: '',
     content: '',
-    folder: '',
+    folder_id: '',
     color: 'blue',
     is_favorite: false,
     latitude: 0,
@@ -76,16 +80,16 @@ const submit = () => form.post(route('notes.store'));
 
                 <div class="grid gap-5 sm:grid-cols-2">
                     <div>
-                        <label for="folder" class="block text-sm font-medium text-gray-700 dark:text-gray-300">Carpeta</label>
-                        <input
-                            id="folder"
-                            v-model="form.folder"
-                            type="text"
-                            maxlength="255"
+                        <label for="folder_id" class="block text-sm font-medium text-gray-700 dark:text-gray-300">Carpeta</label>
+                        <select
+                            id="folder_id"
+                            v-model="form.folder_id"
                             class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 dark:border-gray-600 dark:bg-gray-700 dark:text-white sm:text-sm"
-                            placeholder="Sin carpeta"
-                        />
-                        <p v-if="form.errors.folder" class="mt-1 text-sm text-red-600 dark:text-red-400">{{ form.errors.folder }}</p>
+                        >
+                            <option value="">Sin carpeta</option>
+                            <option v-for="folder in props.folders" :key="folder.id" :value="folder.id">{{ folder.name }}</option>
+                        </select>
+                        <p v-if="form.errors.folder_id" class="mt-1 text-sm text-red-600 dark:text-red-400">{{ form.errors.folder_id }}</p>
                     </div>
 
                     <div>

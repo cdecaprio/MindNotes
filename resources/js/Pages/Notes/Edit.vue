@@ -4,12 +4,13 @@ import { Head, Link, useForm } from '@inertiajs/vue3';
 
 const props = defineProps({
     note: Object,
+    folders: Array,
 });
 
 const form = useForm({
     title: props.note.title,
     content: props.note.content,
-    folder: props.note.folder || '',
+    folder_id: props.note.folder_id || '',
     color: props.note.color || 'blue',
     is_favorite: Boolean(props.note.is_favorite),
     latitude: props.note.latitude,
@@ -56,15 +57,16 @@ const submit = () => form.put(route('notes.update', props.note.id));
 
                 <div class="grid gap-5 sm:grid-cols-2">
                     <div>
-                        <label for="folder" class="block text-sm font-medium text-gray-700 dark:text-gray-300">Carpeta</label>
-                        <input
-                            id="folder"
-                            v-model="form.folder"
-                            type="text"
-                            maxlength="255"
+                        <label for="folder_id" class="block text-sm font-medium text-gray-700 dark:text-gray-300">Carpeta</label>
+                        <select
+                            id="folder_id"
+                            v-model="form.folder_id"
                             class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 dark:border-gray-600 dark:bg-gray-700 dark:text-white sm:text-sm"
-                        />
-                        <p v-if="form.errors.folder" class="mt-1 text-sm text-red-600 dark:text-red-400">{{ form.errors.folder }}</p>
+                        >
+                            <option value="">Sin carpeta</option>
+                            <option v-for="folder in props.folders" :key="folder.id" :value="folder.id">{{ folder.name }}</option>
+                        </select>
+                        <p v-if="form.errors.folder_id" class="mt-1 text-sm text-red-600 dark:text-red-400">{{ form.errors.folder_id }}</p>
                     </div>
 
                     <div>

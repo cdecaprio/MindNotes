@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\FolderController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\NotesController;
 use Illuminate\Foundation\Application;
@@ -40,6 +41,14 @@ Route::middleware('auth')->group(function () {
     Route::get('/notes/{note}/edit', [NotesController::class, 'edit'])->name('notes.edit');
     Route::put('/notes/{note}', [NotesController::class, 'update'])->name('notes.update');
     Route::delete('/notes/{note}', [NotesController::class, 'destroy'])->name('notes.destroy');
+
+    // Rutas para carpetas
+    Route::get('/folders', [FolderController::class, 'index'])->name('folders.index');
+    Route::get('/folders/create', [FolderController::class, 'create'])->name('folders.create');
+    Route::post('/folders', [FolderController::class, 'store'])->name('folders.store');
+    Route::get('/folders/{folder}/edit', [FolderController::class, 'edit'])->name('folders.edit');
+    Route::put('/folders/{folder}', [FolderController::class, 'update'])->name('folders.update');
+    Route::delete('/folders/{folder}', [FolderController::class, 'destroy'])->name('folders.destroy');
 });
 
 require __DIR__.'/auth.php';

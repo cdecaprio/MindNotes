@@ -9,12 +9,13 @@ Aplicación personal para capturar y organizar notas, construida con **Laravel 1
 - Perfil de usuario (editar datos, cambiar contraseña y eliminar cuenta).
 - CRUD completo de notas: crear, listar, buscar, ver, editar y borrar, con autorización por usuario.
 - Notas con carpeta, color, favorito y coordenadas de geolocalización.
+- Carpetas como entidades propias: crear, renombrar, colorear y eliminar, con recuento de notas y filtro en el listado.
 - Dashboard con el total de notas, las notas de la semana y acceso rápido a las recientes.
-- 42 tests automatizados (Breeze + notas + perfil).
+- 55 tests automatizados (Breeze + notas + carpetas + perfil).
 
 **Pendiente (próximas fases):**
-- Gestión de carpetas y etiquetas como entidades independientes.
-- Papelera y restauración de notas.
+- Etiquetas como entidades independientes (relación muchos a muchos con notas).
+- Favoritos como vista filtrada y papelera con restauración.
 - Visualización de notas en un mapa.
 - Tests de frontend y traducción completa al español.
 
@@ -98,13 +99,16 @@ Instala los assets y compila el frontend con `npm install` y `npm run dev`.
 ## Estructura relevante
 
 - `app/Models/Note.php` — modelo de notas.
-- `app/Policies/NotePolicy.php` — autorización por usuario.
-- `app/Http/Controllers/NotesController.php` — controlador de notas.
+- `app/Models/Folder.php` — modelo de carpetas.
+- `app/Policies/NotePolicy.php` y `app/Policies/FolderPolicy.php` — autorización por usuario.
+- `app/Http/Controllers/NotesController.php` y `FolderController.php` — controladores.
+- `app/Http/Requests/` — validación de formularios de carpetas.
 - `resources/js/Pages/Dashboard.vue` — pantalla principal.
 - `resources/js/Pages/Notes/` — vistas del CRUD (Index, Create, Show, Edit).
+- `resources/js/Pages/Folders/` — vistas del CRUD de carpetas.
 - `routes/web.php` — rutas de la aplicación.
 - `database/migrations/` — esquema de la base de datos.
-- `tests/Feature/NoteTest.php` — tests de notas.
+- `tests/Feature/NoteTest.php` y `FolderTest.php` — tests de notas y carpetas.
 
 ## Notas de configuración
 

@@ -16,6 +16,7 @@ class Note extends Model
         'content',
         'user_id',
         'folder',
+        'folder_id',
         'color',
         'is_favorite',
         'latitude',
@@ -33,5 +34,10 @@ class Note extends Model
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
+    }
+
+    public function folder(): BelongsTo
+    {
+        return $this->belongsTo(Folder::class);
     }
 }

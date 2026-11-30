@@ -6,12 +6,19 @@ import { ref } from 'vue';
 const props = defineProps({
     notes: Array,
     search: String,
+    folders: { type: Array, default: () => [] },
+    folderId: { type: [Number, String], default: null },
 });
 
 const query = ref(props.search || '');
+const selectedFolder = ref(props.folderId ?? '');
 
 const searchNotes = () => {
-    router.get(route('notes.index'), { search: query.value }, { preserveState: true, replace: true });
+    router.get(
+        route('notes.index'),
+        { search: query.value, folder_id: selectedFolder.value },
+        { preserveState: true, replace: true },
+    );
 };
 
 const deleteNote = (id) => {
@@ -59,13 +66,22 @@ const badgeClass = (color) => colorClasses[color] || colorClasses.blue;
             {{ $page.props.flash.success }}
         </div>
 
-        <form @submit.prevent="searchNotes" class="mb-6 flex gap-2">
+        <form @submit.prevent="searchNotes" class="mb-6 flex flex-wrap gap-2">
             <input
                 v-model="query"
                 type="search"
                 placeholder="Buscar por título, contenido o carpeta..."
-                class="block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 dark:border-gray-600 dark:bg-gray-700 dark:text-white sm:text-sm"
+                class="block min-w-0 flex-1 rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 dark:border-gray-600 dark:bg-gray-700 dark:text-white sm:text-sm"
             />
+            <select
+                v-model="selectedFolder"
+                aria-label="Filtrar por carpeta"
+                class="rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 dark:border-gray-600 dark:bg-gray-700 dark:text-white sm:text-sm"
+                @change="searchNotes"
+            >
+                <option value="">Todas las carpetas</option>
+                <option v-for="folder in props.folders" :key="folder.id" :value="folder.id">{{ folder.name }}</option>
+            </select>
             <button
                 type="submit"
                 class="shrink-0 rounded-md bg-gray-800 px-4 py-2 text-sm font-medium text-white hover:bg-gray-700 dark:bg-gray-600 dark:hover:bg-gray-500"
@@ -77,7 +93,7 @@ const badgeClass = (color) => colorClasses[color] || colorClasses.blue;
         <div v-if="props.notes.length === 0" class="rounded-lg bg-white p-8 text-center shadow-sm dark:bg-gray-800">
             <h3 class="text-sm font-medium text-gray-900 dark:text-white">No hay notas</h3>
             <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">
-                {{ props.search ? 'Prueba con otro término de búsqueda.' : 'Comienza creando tu primera nota.' }}
+                {{ props.search || props.folderId ? 'Prueba con otros filtros.' : 'Comienza creando tu primera nota.' }}
             </p>
             <Link
                 :href="route('notes.create')"

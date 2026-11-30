@@ -2,7 +2,9 @@
 
 namespace App\Providers;
 
+use App\Models\Folder;
 use App\Models\Note;
+use App\Policies\FolderPolicy;
 use App\Policies\NotePolicy;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Vite;
@@ -26,5 +28,6 @@ class AppServiceProvider extends ServiceProvider
         Vite::prefetch(concurrency: 3);
 
         Gate::policy(Note::class, NotePolicy::class);
+        Gate::policy(Folder::class, FolderPolicy::class);
     }
 }
