@@ -53,6 +53,8 @@ class ProfileController extends Controller
 
         Auth::logout();
 
+        // Las notas se borran antes que el usuario para no violar la foreign key.
+        $user->notes()->delete();
         $user->delete();
 
         $request->session()->invalidate();

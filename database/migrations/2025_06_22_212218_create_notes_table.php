@@ -15,10 +15,13 @@ return new class extends Migration
             $table->id();
             $table->string('title');
             $table->text('content');
-            $table->foreignId('user_id')->constrained('users');
+            $table->string('folder')->nullable()->after('content');
+            $table->string('color')->nullable()->after('folder');
+            $table->boolean('is_favorite')->default(false)->after('color');
+            $table->foreignId('user_id')->constrained('users')->cascadeOnDelete();
             $table->float('latitude');
             $table->float('longitude');
-           
+
             $table->timestamps();
         });
     }

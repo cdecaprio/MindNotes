@@ -16,10 +16,14 @@ Route::get('/', function () {
 });
 
 Route::get('/dashboard', function () {
+    $notes = auth()->user()->notes()->latest()->get();
+
     return Inertia::render('Dashboard', [
-        'notes' => auth()->user()->notes()->latest()->get(),
-        'summ' => auth()->user()->notes()->count(),
-        //'carpetas' => auth()->user()->folders()->count(),
+        'notes' => $notes,
+        'notesCount' => $notes->count(),
+        'notesThisWeek' => auth()->user()->notes()
+            ->where('created_at', '>=', now()->startOfWeek())
+            ->count(),
     ]);
 })->middleware(['auth', 'verified'])->name('dashboard');
 
@@ -29,7 +33,13 @@ Route::middleware('auth')->group(function () {
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
     
     // Rutas para notas
+    Route::get('/notes', [NotesController::class, 'index'])->name('notes.index');
+    Route::get('/notes/create', [NotesController::class, 'create'])->name('notes.create');
     Route::post('/notes', [NotesController::class, 'store'])->name('notes.store');
+    Route::get('/notes/{note}', [NotesController::class, 'show'])->name('notes.show');
+    Route::get('/notes/{note}/edit', [NotesController::class, 'edit'])->name('notes.edit');
+    Route::put('/notes/{note}', [NotesController::class, 'update'])->name('notes.update');
+    Route::delete('/notes/{note}', [NotesController::class, 'destroy'])->name('notes.destroy');
 });
 
 require __DIR__.'/auth.php';

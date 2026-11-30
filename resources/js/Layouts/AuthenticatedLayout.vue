@@ -1,23 +1,27 @@
 <script setup>
-import { ref } from 'vue';
+import { computed, ref } from 'vue';
 import ApplicationLogo from '@/Components/ApplicationLogo.vue';
 import Dropdown from '@/Components/Dropdown.vue';
 import DropdownLink from '@/Components/DropdownLink.vue';
-import NavLink from '@/Components/NavLink.vue';
-import ResponsiveNavLink from '@/Components/ResponsiveNavLink.vue';
-import { Link } from '@inertiajs/vue3';
+import { Link, router, usePage } from '@inertiajs/vue3';
 
+const page = usePage();
 const showingNavigationDropdown = ref(false);
 const sidebarOpen = ref(false);
+const search = ref('');
 
-const navigation = [
-    { name: 'Dashboard', href: route('dashboard'), icon: 'home', current: route().current('dashboard') },
-    { name: 'Notas', href: '#', icon: 'document-text', current: false },
+const navigation = computed(() => [
+    { name: 'Dashboard', href: route('dashboard'), icon: 'home', current: page.url === '/dashboard' },
+    { name: 'Notas', href: route('notes.index'), icon: 'document-text', current: page.url.startsWith('/notes') },
     { name: 'Carpetas', href: '#', icon: 'folder', current: false },
     { name: 'Etiquetas', href: '#', icon: 'tag', current: false },
     { name: 'Favoritos', href: '#', icon: 'star', current: false },
     { name: 'Papelera', href: '#', icon: 'trash', current: false },
-];
+]);
+
+const searchNotes = () => {
+    router.get(route('notes.index'), { search: search.value }, { preserveState: true, replace: true });
+};
 
 const getIcon = (iconName) => {
     const icons = {
@@ -84,12 +88,12 @@ const getIcon = (iconName) => {
                         <!-- Quick Actions -->
                         <li class="mt-auto">
                             <div class="space-y-2">
-                                <button class="w-full rounded-lg bg-gradient-to-r from-blue-600 to-indigo-600 px-3 py-2 text-sm font-medium text-white shadow-sm transition-all hover:shadow-lg hover:shadow-blue-500/25">
+                                <Link :href="route('notes.create')" class="block w-full rounded-lg bg-gradient-to-r from-blue-600 to-indigo-600 px-3 py-2 text-center text-sm font-medium text-white shadow-sm transition-all hover:shadow-lg hover:shadow-blue-500/25">
                                     Nueva nota
-                                </button>
-                                <button class="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm font-medium text-gray-700 shadow-sm transition-colors hover:bg-gray-50 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-300 dark:hover:bg-gray-600">
+                                </Link>
+                                <Link :href="route('notes.index')" class="block w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-center text-sm font-medium text-gray-700 shadow-sm transition-colors hover:bg-gray-50 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-300 dark:hover:bg-gray-600">
                                     Buscar
-                                </button>
+                                </Link>
                             </div>
                         </li>
                     </ul>
@@ -153,12 +157,12 @@ const getIcon = (iconName) => {
                             </div>
                             <div class="py-6">
                                 <div class="space-y-2">
-                                    <button class="w-full rounded-lg bg-gradient-to-r from-blue-600 to-indigo-600 px-3 py-2 text-sm font-medium text-white shadow-sm transition-all hover:shadow-lg hover:shadow-blue-500/25">
+                                    <Link :href="route('notes.create')" class="block w-full rounded-lg bg-gradient-to-r from-blue-600 to-indigo-600 px-3 py-2 text-center text-sm font-medium text-white shadow-sm transition-all hover:shadow-lg hover:shadow-blue-500/25">
                                         Nueva nota
-                                    </button>
-                                    <button class="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm font-medium text-gray-700 shadow-sm transition-colors hover:bg-gray-50 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-300 dark:hover:bg-gray-600">
+                                    </Link>
+                                    <Link :href="route('notes.index')" class="block w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-center text-sm font-medium text-gray-700 shadow-sm transition-colors hover:bg-gray-50 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-300 dark:hover:bg-gray-600">
                                         Buscar
-                                    </button>
+                                    </Link>
                                 </div>
                             </div>
                         </div>
@@ -194,8 +198,11 @@ const getIcon = (iconName) => {
                             </svg>
                         </div>
                         <input
+                            v-model="search"
                             type="search"
                             placeholder="Buscar notas..."
+                            aria-label="Buscar notas"
+                            @keyup.enter="searchNotes"
                             class="block h-full w-full border-0 py-0 pl-10 pr-0 text-gray-900 placeholder:text-gray-400 focus:ring-0 sm:text-sm dark:bg-gray-800 dark:text-white dark:placeholder:text-gray-500"
                         />
                     </div>
@@ -217,11 +224,12 @@ const getIcon = (iconName) => {
                         <Dropdown align="right" width="48">
                             <template #trigger>
                                 <button class="flex items-center gap-x-4 text-sm font-medium leading-6 text-gray-900 dark:text-white">
-                                    <img
-                                        class="h-8 w-8 rounded-full bg-gray-50 dark:bg-gray-700"
-                                        src="https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?ixlib=rb-1.2.1&ixid=eyJhcHBfaWQiOjEyMDd9&auto=format&fit=facearea&facepad=2&w=256&h=256&q=80"
-                                        alt=""
-                                    />
+                                    <div
+                                        class="flex h-8 w-8 items-center justify-center rounded-full bg-gradient-to-r from-blue-600 to-indigo-600 text-sm font-medium text-white"
+                                        aria-hidden="true"
+                                    >
+                                        {{ $page.props.auth.user.name.charAt(0).toUpperCase() }}
+                                    </div>
                                     <span class="sr-only lg:not-sr-only lg:block">
                                         <span aria-hidden="true">{{ $page.props.auth.user.name }}</span>
                                     </span>
@@ -247,6 +255,7 @@ const getIcon = (iconName) => {
             <!-- Page content -->
             <main class="py-6">
                 <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+                    <slot name="header" />
                     <slot />
                 </div>
             </main>

@@ -48,6 +48,6 @@ class User extends Authenticatable
 
     public function notes()
     {
-        return $this->hasMany(notes::class);
+        return $this->hasMany(Note::class);
     }
 }

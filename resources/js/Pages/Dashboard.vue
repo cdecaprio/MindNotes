@@ -1,19 +1,19 @@
 <script setup>
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout.vue';
-import { Head } from '@inertiajs/vue3';
-import { ref } from 'vue';
-import { router } from '@inertiajs/vue3';
+import { Head, Link, router, usePage } from '@inertiajs/vue3';
+import { computed, ref } from 'vue';
 
 const props = defineProps({
     notes: Array,
-    summ: Number,
-    
+    notesCount: Number,
+    notesThisWeek: Number,
 });
 
-console.log('notes',props.notes);
-
+const page = usePage();
 const showModal = ref(false);
 const isGettingLocation = ref(false);
+const locationError = ref('');
+const formError = ref('');
 
 const newNote = ref({
     title: '',
@@ -33,13 +33,13 @@ const getUserLocation = () => {
                 newNote.value.latitude = position.coords.latitude;
                 newNote.value.longitude = position.coords.longitude;
                 isGettingLocation.value = false;
-                console.log('Ubicación obtenida:', position.coords);
+                locationError.value = '';
             },
-            (error) => {
-                console.error('Error al obtener ubicación:', error);
-                // Valores por defecto si no se puede obtener la ubicación
+            () => {
+                // Sin geolocalización se guarda en (0, 0), pero se avisa al usuario.
                 newNote.value.latitude = 0;
                 newNote.value.longitude = 0;
+                locationError.value = 'No se pudo obtener tu ubicación. La nota se guardará sin coordenadas.';
                 isGettingLocation.value = false;
             },
             {
@@ -49,50 +49,57 @@ const getUserLocation = () => {
             }
         );
     } else {
-        console.log('Geolocalización no soportada por este navegador');
+        locationError.value = 'Tu navegador no admite geolocalización. La nota se guardará sin coordenadas.';
         isGettingLocation.value = false;
     }
 };
 
 // Función para abrir el modal y obtener ubicación
 const openModal = () => {
+    formError.value = '';
+    locationError.value = '';
     showModal.value = true;
     getUserLocation();
 };
 
 const createNote = () => {
     if (newNote.value.title && newNote.value.content) {
-        router.post('/notes', {
+        router.post(route('notes.store'), {
             title: newNote.value.title,
             content: newNote.value.content,
             latitude: newNote.value.latitude,
             longitude: newNote.value.longitude,
         }, {
             onSuccess: () => {
-                // Cerrar modal y limpiar formulario
                 showModal.value = false;
+                formError.value = '';
                 newNote.value = { title: '', content: '', latitude: 0, longitude: 0 };
+            },
+            onError: () => {
+                formError.value = 'No se pudo guardar la nota. Revisa los campos e inténtalo de nuevo.';
             },
         });
     } else {
-        alert('Por favor, completa los campos requeridos');
+        formError.value = 'Por favor, completa los campos requeridos.';
     }
 };
 
-// Datos de ejemplo - en una aplicación real vendrían del backend
-const stats = ref([
-    { name: 'Notas totales', value: props.summ },
-    { name: 'Carpetas', value: '8', change: '+3', changeType: 'positive' },
-    { name: 'Etiquetas', value: '15', change: '+5', changeType: 'positive' },
-    { name: 'Notas esta semana', value: '7', change: '+2', changeType: 'positive' },
+const stats = computed(() => [
+    { name: 'Notas totales', value: props.notesCount ?? 0 },
+    { name: 'Notas esta semana', value: props.notesThisWeek ?? 0 },
 ]);
 
-const recentNotes = ref(props.notes || []);
+const recentNotes = computed(() => props.notes || []);
 
-const quickActions = ref([
-    { name: 'Nueva nota', description: 'Crear una nota rápida', icon: 'document-plus', href: '#', color: 'blue' },
+const deleteNote = (id) => {
+    if (confirm('¿Eliminar esta nota? Esta acción no se puede deshacer.')) {
+        router.delete(route('notes.destroy', id), { preserveScroll: true });
+    }
+};
 
-]);
+const quickActions = [
+    { name: 'Nueva nota', description: 'Crear una nota rápida', icon: 'document-plus', color: 'blue' },
+];
 
 const getColorClasses = (color) => {
     const colors = {
@@ -120,21 +127,13 @@ const getIconClasses = (color) => {
     <Head title="Dashboard - MindNotes" />
 
     <AuthenticatedLayout>
-        <!-- <template #header>
-            <div class="flex items-center justify-between">
-                <div>
-                    <h2 class="text-2xl font-bold leading-tight text-gray-900 dark:text-white">
-                        Dashboard
-                    </h2>
-                    <p class="mt-1 text-sm text-gray-600 dark:text-gray-400">
-                        Bienvenido de vuelta. Aquí tienes un resumen de tus notas.
-                    </p>
-                </div>
-                <button class="rounded-lg bg-gradient-to-r from-blue-600 to-indigo-600 px-4 py-2 text-sm font-medium text-white shadow-lg transition-all hover:shadow-xl hover:shadow-blue-500/25">
-                    Nueva nota
-                </button>
-            </div>
-        </template> -->
+        <div
+            v-if="page.props.flash?.success"
+            class="mb-6 rounded-lg border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-800 dark:border-green-700 dark:bg-green-900/40 dark:text-green-200"
+            role="status"
+        >
+            {{ page.props.flash.success }}
+        </div>
 
         <div class="py-6">
             <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 ">
@@ -159,12 +158,6 @@ const getIconClasses = (color) => {
                             <dd class="ml-16 flex items-baseline">
                                 <p class="text-2xl font-semibold text-gray-900 dark:text-white">
                                     {{ stat.value }}
-                                </p>
-                                <p :class="[
-                                    stat.changeType === 'positive' ? 'text-green-600 dark:text-green-400' : 'text-red-600 dark:text-red-400',
-                                    'ml-2 flex items-baseline text-sm font-semibold'
-                                ]">
-                                    {{ stat.change }}
                                 </p>
                             </dd>
                         </div>
@@ -201,9 +194,9 @@ const getIconClasses = (color) => {
         <div class="mb-8">
             <div class="flex items-center justify-between mb-4">
                 <h3 class="text-lg font-medium text-gray-900">Notas recientes</h3>
-                <a href="#" class="text-sm font-medium text-blue-600 hover:text-blue-500 dark:text-blue-400">
+                <Link :href="route('notes.index')" class="text-sm font-medium text-blue-600 hover:text-blue-500 dark:text-blue-400">
                     Ver todas →
-                </a>
+                </Link>
             </div>
             <div class="overflow-hidden bg-white shadow-sm dark:bg-gray-800 sm:rounded-lg">
                 <div v-if="recentNotes.length === 0" class="p-8 text-center">
@@ -234,9 +227,9 @@ const getIconClasses = (color) => {
                                     </svg>
                                 </div>
                                 <div class="ml-4">
-                                    <h4 class="text-sm font-medium text-gray-900 dark:text-white">
+                                    <Link :href="route('notes.show', note.id)" class="text-sm font-medium text-gray-900 hover:text-blue-600 dark:text-white dark:hover:text-blue-400">
                                         {{ note.title }}
-                                    </h4>
+                                    </Link>
                                     <p class="text-sm text-gray-500 dark:text-gray-400 line-clamp-2">
                                         {{ note.content }}
                                     </p>
@@ -252,13 +245,18 @@ const getIconClasses = (color) => {
                                 </div>
                             </div>
                             <div class="flex items-center space-x-2">
-                                <button class="rounded p-1 text-gray-400 hover:text-gray-600 dark:hover:text-gray-300">
+                                <Link :href="route('notes.edit', note.id)" title="Editar nota" class="rounded p-1 text-gray-400 hover:text-blue-600 dark:hover:text-blue-400">
                                     <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                             d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
                                     </svg>
-                                </button>
-                                <button class="rounded p-1 text-gray-400 hover:text-gray-600 dark:hover:text-gray-300">
+                                </Link>
+                                <button
+                                    type="button"
+                                    title="Eliminar nota"
+                                    @click="deleteNote(note.id)"
+                                    class="rounded p-1 text-gray-400 hover:text-red-600 dark:hover:text-red-400"
+                                >
                                     <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                             d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
@@ -271,9 +269,6 @@ const getIconClasses = (color) => {
             </div>
         </div>
 
-        <!-- Actividad reciente -->
-        
-       
     </AuthenticatedLayout>
 
     <!-- Modal para crear nueva nota -->
@@ -314,9 +309,16 @@ const getIconClasses = (color) => {
                                 </svg>
                                 Ubicación obtenida ✓
                             </div>
-                            
+                            <p v-if="locationError" class="mt-2 text-sm text-amber-600 dark:text-amber-400" role="status">
+                                {{ locationError }}
+                            </p>
+
                             <div class="mt-4">
                                 <form @submit.prevent="createNote" class="space-y-4">
+                                    <p v-if="formError" class="text-sm text-red-600 dark:text-red-400" role="alert">
+                                        {{ formError }}
+                                    </p>
+
                                     <!-- Título -->
                                     <div>
                                         <label for="title" class="block text-sm font-medium text-gray-700 dark:text-gray-300">
@@ -346,11 +348,6 @@ const getIconClasses = (color) => {
                                             placeholder="Escribe el contenido de tu nota..."
                                         ></textarea>
                                     </div>
-
-                                    <!-- Carpeta -->
-                                    
-
-                                   
                                 </form>
                             </div>
                         </div>

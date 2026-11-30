@@ -1,61 +1,113 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# MindNotes
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Aplicación personal para capturar y organizar notas, construida con **Laravel 12**, **Inertia 2** y **Vue 3**.
 
-## About Laravel
+## Estado del proyecto
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+**Funciona:**
+- Registro, inicio de sesión, recuperación y verificación de correo (Laravel Breeze).
+- Perfil de usuario (editar datos, cambiar contraseña y eliminar cuenta).
+- CRUD completo de notas: crear, listar, buscar, ver, editar y borrar, con autorización por usuario.
+- Notas con carpeta, color, favorito y coordenadas de geolocalización.
+- Dashboard con el total de notas, las notas de la semana y acceso rápido a las recientes.
+- 42 tests automatizados (Breeze + notas + perfil).
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+**Pendiente (próximas fases):**
+- Gestión de carpetas y etiquetas como entidades independientes.
+- Papelera y restauración de notas.
+- Visualización de notas en un mapa.
+- Tests de frontend y traducción completa al español.
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+## Requisitos
 
-## Learning Laravel
+- PHP 8.2 o superior (con extensiones SQLite o MySQL, según la base de datos).
+- Composer 2.
+- Node.js 20 o superior y npm.
+- Opcional: Docker para usar Laravel Sail con MySQL.
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+## Instalación con SQLite (recomendado para empezar)
 
-You may also try the [Laravel Bootcamp](https://bootcamp.laravel.com), where you will be guided through building a modern Laravel application from scratch.
+```bash
+cp .env.example .env
+composer install
+npm install
+php artisan key:generate
+```
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+Crea el archivo de base de datos vacío:
 
-## Laravel Sponsors
+```bash
+# macOS / Linux
+touch database/database.sqlite
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+# Windows (PowerShell)
+New-Item -ItemType File database/database.sqlite
+```
 
-### Premium Partners
+Después:
 
-- **[Vehikl](https://vehikl.com)**
-- **[Tighten Co.](https://tighten.co)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Redberry](https://redberry.international/laravel-development)**
-- **[Active Logic](https://activelogic.com)**
+```bash
+php artisan migrate
+npm run build
+php artisan serve
+```
 
-## Contributing
+Para desarrollo con recarga automática, usa dos terminales:
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+```bash
+npm run dev
+php artisan serve
+```
 
-## Code of Conduct
+También puedes usar `composer dev`, que arranca el servidor, la cola, los logs y Vite a la vez.
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+## Instalación con Docker (Laravel Sail + MySQL)
 
-## Security Vulnerabilities
+```bash
+composer install
+cp .env.example .env
+```
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+Descomenta en `.env` las variables `DB_*` y `WWWUSER`/`WWWGROUP` del bloque de Sail, y después:
 
-## License
+```bash
+# macOS / Linux
+./vendor/bin/sail up -d
+./vendor/bin/sail artisan key:generate
+./vendor/bin/sail artisan migrate
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+# Windows (PowerShell)
+.\vendor\bin\sail.bat up -d
+.\vendor\bin\sail.bat artisan key:generate
+.\vendor\bin\sail.bat artisan migrate
+```
+
+Instala los assets y compila el frontend con `npm install` y `npm run dev`.
+
+## Comandos útiles
+
+| Comando | Descripción |
+|---|---|
+| `npm run dev` | Servidor de Vite para desarrollo |
+| `npm run build` | Compila CSS/JS en `public/build` |
+| `php artisan test` | Ejecuta la batería de tests |
+| `php artisan migrate` | Aplica las migraciones |
+| `php artisan db:seed` | Crea el usuario de prueba `test@example.com` |
+| `vendor/bin/pint` | Formatea el código PHP |
+
+## Estructura relevante
+
+- `app/Models/Note.php` — modelo de notas.
+- `app/Policies/NotePolicy.php` — autorización por usuario.
+- `app/Http/Controllers/NotesController.php` — controlador de notas.
+- `resources/js/Pages/Dashboard.vue` — pantalla principal.
+- `resources/js/Pages/Notes/` — vistas del CRUD (Index, Create, Show, Edit).
+- `routes/web.php` — rutas de la aplicación.
+- `database/migrations/` — esquema de la base de datos.
+- `tests/Feature/NoteTest.php` — tests de notas.
+
+## Notas de configuración
+
+- La verificación de correo está desactivada de facto: `User` no implementa `MustVerifyEmail`. Si la activas, el middleware `verified` empezará a aplicarse al dashboard.
+- `MAIL_MAILER=log` por defecto: los correos de reset/verificación se escriben en `storage/logs`, no se envían.
+- El frontend usa el paquete npm `ziggy-js` para las rutas; el paquete Composer `tightenco/ziggy` genera la definición global con `@routes` en `resources/views/app.blade.php`.

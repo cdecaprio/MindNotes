@@ -1,9 +1,9 @@
 {
     "$schema": "https://getcomposer.org/schema.json",
-    "name": "laravel/laravel",
+    "name": "cdecaprio/mindnotes",
     "type": "project",
-    "description": "The skeleton application for the Laravel framework.",
-    "keywords": ["laravel", "framework"],
+    "description": "MindNotes - aplicación personal para capturar y organizar notas.",
+    "keywords": ["laravel", "notes", "mindnotes"],
     "license": "MIT",
     "require": {
         "php": "^8.2",
