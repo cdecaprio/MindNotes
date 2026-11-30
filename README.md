@@ -8,16 +8,17 @@ Aplicación personal para capturar y organizar notas, construida con **Laravel 1
 - Registro, inicio de sesión, recuperación y verificación de correo (Laravel Breeze).
 - Perfil de usuario (editar datos, cambiar contraseña y eliminar cuenta).
 - CRUD completo de notas: crear, listar, buscar, ver, editar y borrar, con autorización por usuario.
-- Notas con carpeta, color, favorito y coordenadas de geolocalización.
-- Carpetas como entidades propias: crear, renombrar, colorear y eliminar, con recuento de notas y filtro en el listado.
+- Notas con carpeta, etiquetas, color, favorito y coordenadas de geolocalización.
+- Carpetas y etiquetas como entidades propias: crear, renombrar, colorear y eliminar, con recuento de notas y filtros en el listado.
+- Favoritos con filtro rápido desde el menú y botón de estrella en cada nota.
+- Papelera con borrado suave, restauración y eliminación definitiva.
 - Dashboard con el total de notas, las notas de la semana y acceso rápido a las recientes.
-- 55 tests automatizados (Breeze + notas + carpetas + perfil).
+- 79 tests automatizados (Breeze + notas + carpetas + etiquetas + favoritos + papelera + perfil).
 
 **Pendiente (próximas fases):**
-- Etiquetas como entidades independientes (relación muchos a muchos con notas).
-- Favoritos como vista filtrada y papelera con restauración.
 - Visualización de notas en un mapa.
-- Tests de frontend y traducción completa al español.
+- Paginación y tests de frontend.
+- Traducción completa al español e i18n.
 
 ## Requisitos
 
@@ -96,19 +97,20 @@ Instala los assets y compila el frontend con `npm install` y `npm run dev`.
 | `php artisan db:seed` | Crea el usuario de prueba `test@example.com` |
 | `vendor/bin/pint` | Formatea el código PHP |
 
+Si añades una vista Inertia nueva, ejecuta `npm run build` antes de `php artisan test`: los tests renderizan el Blade y necesitan el manifest de Vite actualizado.
+
 ## Estructura relevante
 
-- `app/Models/Note.php` — modelo de notas.
-- `app/Models/Folder.php` — modelo de carpetas.
-- `app/Policies/NotePolicy.php` y `app/Policies/FolderPolicy.php` — autorización por usuario.
-- `app/Http/Controllers/NotesController.php` y `FolderController.php` — controladores.
-- `app/Http/Requests/` — validación de formularios de carpetas.
+- `app/Models/Note.php`, `Folder.php` y `Tag.php` — modelos.
+- `app/Policies/NotePolicy.php`, `FolderPolicy.php` y `TagPolicy.php` — autorización por usuario.
+- `app/Http/Controllers/NotesController.php`, `FolderController.php` y `TagController.php` — controladores.
+- `app/Http/Requests/` — validación de formularios de carpetas y etiquetas.
 - `resources/js/Pages/Dashboard.vue` — pantalla principal.
-- `resources/js/Pages/Notes/` — vistas del CRUD (Index, Create, Show, Edit).
-- `resources/js/Pages/Folders/` — vistas del CRUD de carpetas.
+- `resources/js/Pages/Notes/` — vistas del CRUD (Index, Create, Show, Edit, Trash).
+- `resources/js/Pages/Folders/` y `resources/js/Pages/Tags/` — vistas de carpetas y etiquetas.
 - `routes/web.php` — rutas de la aplicación.
 - `database/migrations/` — esquema de la base de datos.
-- `tests/Feature/NoteTest.php` y `FolderTest.php` — tests de notas y carpetas.
+- `tests/Feature/` — tests de notas, carpetas, etiquetas, favoritos y papelera.
 
 ## Notas de configuración
 

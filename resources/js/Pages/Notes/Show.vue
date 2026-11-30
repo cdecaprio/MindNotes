@@ -7,10 +7,23 @@ const props = defineProps({
 });
 
 const deleteNote = () => {
-    if (confirm('¿Eliminar esta nota? Esta acción no se puede deshacer.')) {
+    if (confirm('¿Mover esta nota a la papelera? Podrás restaurarla después.')) {
         router.delete(route('notes.destroy', props.note.id));
     }
 };
+
+const toggleFavorite = () => {
+    router.post(route('notes.favorite', props.note.id), {}, { preserveScroll: true });
+};
+
+const colorClasses = {
+    blue: 'bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200',
+    green: 'bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200',
+    purple: 'bg-purple-100 text-purple-800 dark:bg-purple-900 dark:text-purple-200',
+    orange: 'bg-orange-100 text-orange-800 dark:bg-orange-900 dark:text-orange-200',
+};
+
+const badgeClass = (color) => colorClasses[color] || colorClasses.blue;
 
 const formatDate = (date) => new Date(date).toLocaleString('es-ES', { dateStyle: 'medium', timeStyle: 'short' });
 </script>
@@ -26,6 +39,14 @@ const formatDate = (date) => new Date(date).toLocaleString('es-ES', { dateStyle:
                     <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">Creada el {{ formatDate(props.note.created_at) }}</p>
                 </div>
                 <div class="flex items-center gap-2">
+                    <button
+                        type="button"
+                        :title="props.note.is_favorite ? 'Quitar de favoritos' : 'Marcar como favorita'"
+                        class="rounded-md border border-amber-300 px-3 py-2 text-lg leading-none text-amber-500 hover:bg-amber-50 dark:border-amber-700 dark:hover:bg-amber-900/30"
+                        @click="toggleFavorite"
+                    >
+                        {{ props.note.is_favorite ? '★' : '☆' }}
+                    </button>
                     <Link
                         :href="route('notes.edit', props.note.id)"
                         class="rounded-md bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700"
@@ -58,6 +79,14 @@ const formatDate = (date) => new Date(date).toLocaleString('es-ES', { dateStyle:
                     class="inline-flex items-center rounded-full bg-blue-100 px-2.5 py-0.5 font-medium text-blue-800 dark:bg-blue-900 dark:text-blue-200"
                 >
                     {{ props.note.folder }}
+                </span>
+                <span
+                    v-for="tag in props.note.tags || []"
+                    :key="tag.id"
+                    class="inline-flex items-center rounded-full px-2.5 py-0.5 font-medium"
+                    :class="badgeClass(tag.color)"
+                >
+                    #{{ tag.name }}
                 </span>
                 <span v-if="props.note.is_favorite" class="text-amber-500">★ Favorita</span>
                 <span v-if="props.note.color" class="text-gray-500 dark:text-gray-400">Color: {{ props.note.color }}</span>

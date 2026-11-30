@@ -10,14 +10,21 @@ const showingNavigationDropdown = ref(false);
 const sidebarOpen = ref(false);
 const search = ref('');
 
-const navigation = computed(() => [
-    { name: 'Dashboard', href: route('dashboard'), icon: 'home', current: page.url === '/dashboard' },
-    { name: 'Notas', href: route('notes.index'), icon: 'document-text', current: page.url.startsWith('/notes') },
-    { name: 'Carpetas', href: route('folders.index'), icon: 'folder', current: page.url.startsWith('/folders') },
-    { name: 'Etiquetas', href: '#', icon: 'tag', current: false },
-    { name: 'Favoritos', href: '#', icon: 'star', current: false },
-    { name: 'Papelera', href: '#', icon: 'trash', current: false },
-]);
+const navigation = computed(() => {
+    const url = page.url;
+    const inNotes = url.startsWith('/notes');
+    const inTrash = url.startsWith('/notes/trash');
+    const inFavorites = inNotes && url.includes('favorite=1');
+
+    return [
+        { name: 'Dashboard', href: route('dashboard'), icon: 'home', current: url === '/dashboard' },
+        { name: 'Notas', href: route('notes.index'), icon: 'document-text', current: inNotes && !inTrash && !inFavorites },
+        { name: 'Carpetas', href: route('folders.index'), icon: 'folder', current: url.startsWith('/folders') },
+        { name: 'Etiquetas', href: route('tags.index'), icon: 'tag', current: url.startsWith('/tags') },
+        { name: 'Favoritos', href: route('notes.index', { favorite: 1 }), icon: 'star', current: inFavorites },
+        { name: 'Papelera', href: route('notes.trash'), icon: 'trash', current: inTrash },
+    ];
+});
 
 const searchNotes = () => {
     router.get(route('notes.index'), { search: search.value }, { preserveState: true, replace: true });

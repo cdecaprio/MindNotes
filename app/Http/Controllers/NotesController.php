@@ -16,8 +16,10 @@ class NotesController extends Controller
         $user = $request->user();
         $search = $request->string('search')->trim()->toString();
         $folderId = $request->integer('folder_id') ?: null;
+        $tagId = $request->integer('tag_id') ?: null;
+        $favorite = $request->boolean('favorite');
 
-        $query = $user->notes()->latest();
+        $query = $user->notes()->with('tags')->latest();
 
         if ($search !== '') {
             $query->where(function ($query) use ($search) {
@@ -31,11 +33,22 @@ class NotesController extends Controller
             $query->where('folder_id', $folderId);
         }
 
+        if ($tagId) {
+            $query->whereHas('tags', fn ($query) => $query->where('tags.id', $tagId));
+        }
+
+        if ($favorite) {
+            $query->where('is_favorite', true);
+        }
+
         return Inertia::render('Notes/Index', [
             'notes' => $query->get(),
             'search' => $search,
             'folderId' => $folderId,
+            'tagId' => $tagId,
+            'favorite' => $favorite,
             'folders' => $user->folders()->orderBy('name')->get(['id', 'name', 'color']),
+            'tags' => $user->tags()->orderBy('name')->get(['id', 'name', 'color']),
         ]);
     }
 
@@ -43,6 +56,7 @@ class NotesController extends Controller
     {
         return Inertia::render('Notes/Create', [
             'folders' => auth()->user()->folders()->orderBy('name')->get(['id', 'name', 'color']),
+            'tags' => auth()->user()->tags()->orderBy('name')->get(['id', 'name', 'color']),
         ]);
     }
 
@@ -50,12 +64,16 @@ class NotesController extends Controller
     {
         $validated = $request->validate($this->validationRules($request));
 
+        $tags = $validated['tags'] ?? [];
+        unset($validated['tags']);
+
         $folder = $this->resolveFolder($request, $request->user());
 
         $validated['folder_id'] = $folder?->id;
         $validated['folder'] = $folder?->name;
 
-        $request->user()->notes()->create($validated);
+        $note = $request->user()->notes()->create($validated);
+        $note->tags()->sync($tags);
 
         return redirect()->route('notes.index')->with('success', 'Nota creada correctamente');
     }
@@ -63,6 +81,8 @@ class NotesController extends Controller
     public function show(Note $note)
     {
         $this->authorize('view', $note);
+
+        $note->load('tags');
 
         return Inertia::render('Notes/Show', [
             'note' => $note,
@@ -73,9 +93,12 @@ class NotesController extends Controller
     {
         $this->authorize('update', $note);
 
+        $note->load('tags');
+
         return Inertia::render('Notes/Edit', [
             'note' => $note,
             'folders' => auth()->user()->folders()->orderBy('name')->get(['id', 'name', 'color']),
+            'tags' => auth()->user()->tags()->orderBy('name')->get(['id', 'name', 'color']),
         ]);
     }
 
@@ -92,6 +115,12 @@ class NotesController extends Controller
             $validated['folder'] = $folder?->name;
         }
 
+        if ($request->exists('tags')) {
+            $note->tags()->sync($validated['tags'] ?? []);
+        }
+
+        unset($validated['tags']);
+
         $note->update($validated);
 
         return redirect()->route('notes.show', $note)->with('success', 'Nota actualizada correctamente');
@@ -103,7 +132,50 @@ class NotesController extends Controller
 
         $note->delete();
 
-        return redirect()->route('notes.index')->with('success', 'Nota eliminada correctamente');
+        return redirect()->route('notes.index')->with('success', 'Nota movida a la papelera');
+    }
+
+    public function toggleFavorite(string $note)
+    {
+        $note = Note::findOrFail($note);
+
+        $this->authorize('update', $note);
+
+        $note->update(['is_favorite' => ! $note->is_favorite]);
+
+        return redirect()->back()->with(
+            'success',
+            $note->is_favorite ? 'Nota marcada como favorita' : 'Nota eliminada de favoritos'
+        );
+    }
+
+    public function trash()
+    {
+        return Inertia::render('Notes/Trash', [
+            'notes' => auth()->user()->notes()->onlyTrashed()->with('tags')->latest()->get(),
+        ]);
+    }
+
+    public function restore(string $note)
+    {
+        $note = Note::withTrashed()->findOrFail($note);
+
+        $this->authorize('restore', $note);
+
+        $note->restore();
+
+        return redirect()->route('notes.trash')->with('success', 'Nota restaurada correctamente');
+    }
+
+    public function forceDelete(string $note)
+    {
+        $note = Note::withTrashed()->findOrFail($note);
+
+        $this->authorize('forceDelete', $note);
+
+        $note->forceDelete();
+
+        return redirect()->route('notes.trash')->with('success', 'Nota eliminada definitivamente');
     }
 
     /**
@@ -118,6 +190,10 @@ class NotesController extends Controller
             'folder_id' => [
                 'nullable',
                 Rule::exists('folders', 'id')->where('user_id', $request->user()->id),
+            ],
+            'tags' => 'nullable|array',
+            'tags.*' => [
+                Rule::exists('tags', 'id')->where('user_id', $request->user()->id),
             ],
             'color' => 'nullable|string|max:50',
             'is_favorite' => 'nullable|boolean',

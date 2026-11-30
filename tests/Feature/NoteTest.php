@@ -194,7 +194,7 @@ class NoteTest extends TestCase
 
         $this->actingAs($user)->delete("/notes/{$note->id}")->assertSessionHasNoErrors();
 
-        $this->assertDatabaseMissing('notes', ['id' => $note->id]);
+        $this->assertSoftDeleted('notes', ['id' => $note->id]);
     }
 
     public function test_user_cannot_delete_another_users_note(): void

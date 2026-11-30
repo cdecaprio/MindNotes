@@ -7,22 +7,36 @@ const props = defineProps({
     notes: Array,
     search: String,
     folders: { type: Array, default: () => [] },
+    tags: { type: Array, default: () => [] },
     folderId: { type: [Number, String], default: null },
+    tagId: { type: [Number, String], default: null },
+    favorite: { type: Boolean, default: false },
 });
 
 const query = ref(props.search || '');
 const selectedFolder = ref(props.folderId ?? '');
+const selectedTag = ref(props.tagId ?? '');
+const favoritesOnly = ref(props.favorite);
 
 const searchNotes = () => {
     router.get(
         route('notes.index'),
-        { search: query.value, folder_id: selectedFolder.value },
+        {
+            search: query.value,
+            folder_id: selectedFolder.value,
+            tag_id: selectedTag.value,
+            favorite: favoritesOnly.value ? 1 : '',
+        },
         { preserveState: true, replace: true },
     );
 };
 
+const toggleFavorite = (note) => {
+    router.post(route('notes.favorite', note.id), {}, { preserveScroll: true, preserveState: true });
+};
+
 const deleteNote = (id) => {
-    if (confirm('¿Eliminar esta nota? Esta acción no se puede deshacer.')) {
+    if (confirm('¿Mover esta nota a la papelera? Podrás restaurarla después.')) {
         router.delete(route('notes.destroy', id), { preserveScroll: true });
     }
 };
@@ -35,6 +49,8 @@ const colorClasses = {
 };
 
 const badgeClass = (color) => colorClasses[color] || colorClasses.blue;
+
+const hasFilters = () => Boolean(props.search || props.folderId || props.tagId || props.favorite);
 </script>
 
 <template>
@@ -44,17 +60,27 @@ const badgeClass = (color) => colorClasses[color] || colorClasses.blue;
         <template #header>
             <div class="flex flex-wrap items-center justify-between gap-4">
                 <div>
-                    <h2 class="text-2xl font-bold leading-tight text-gray-900 dark:text-white">Mis notas</h2>
+                    <h2 class="text-2xl font-bold leading-tight text-gray-900 dark:text-white">
+                        {{ props.favorite ? 'Notas favoritas' : 'Mis notas' }}
+                    </h2>
                     <p class="mt-1 text-sm text-gray-600 dark:text-gray-400">
                         {{ props.notes.length }} {{ props.notes.length === 1 ? 'nota encontrada' : 'notas encontradas' }}
                     </p>
                 </div>
-                <Link
-                    :href="route('notes.create')"
-                    class="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white shadow-sm transition-colors hover:bg-blue-700"
-                >
-                    Nueva nota
-                </Link>
+                <div class="flex items-center gap-3">
+                    <Link
+                        :href="route('notes.trash')"
+                        class="text-sm font-medium text-gray-600 hover:text-gray-900 dark:text-gray-300 dark:hover:text-white"
+                    >
+                        Papelera
+                    </Link>
+                    <Link
+                        :href="route('notes.create')"
+                        class="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white shadow-sm transition-colors hover:bg-blue-700"
+                    >
+                        Nueva nota
+                    </Link>
+                </div>
             </div>
         </template>
 
@@ -82,6 +108,26 @@ const badgeClass = (color) => colorClasses[color] || colorClasses.blue;
                 <option value="">Todas las carpetas</option>
                 <option v-for="folder in props.folders" :key="folder.id" :value="folder.id">{{ folder.name }}</option>
             </select>
+            <select
+                v-model="selectedTag"
+                aria-label="Filtrar por etiqueta"
+                class="rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 dark:border-gray-600 dark:bg-gray-700 dark:text-white sm:text-sm"
+                @change="searchNotes"
+            >
+                <option value="">Todas las etiquetas</option>
+                <option v-for="tag in props.tags" :key="tag.id" :value="tag.id">{{ tag.name }}</option>
+            </select>
+            <label
+                class="flex items-center gap-2 rounded-md border border-gray-300 px-3 text-sm text-gray-700 dark:border-gray-600 dark:text-gray-300"
+            >
+                <input
+                    v-model="favoritesOnly"
+                    type="checkbox"
+                    class="h-4 w-4 rounded border-gray-300 text-amber-500 focus:ring-amber-500"
+                    @change="searchNotes"
+                />
+                Favoritas
+            </label>
             <button
                 type="submit"
                 class="shrink-0 rounded-md bg-gray-800 px-4 py-2 text-sm font-medium text-white hover:bg-gray-700 dark:bg-gray-600 dark:hover:bg-gray-500"
@@ -93,7 +139,7 @@ const badgeClass = (color) => colorClasses[color] || colorClasses.blue;
         <div v-if="props.notes.length === 0" class="rounded-lg bg-white p-8 text-center shadow-sm dark:bg-gray-800">
             <h3 class="text-sm font-medium text-gray-900 dark:text-white">No hay notas</h3>
             <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">
-                {{ props.search || props.folderId ? 'Prueba con otros filtros.' : 'Comienza creando tu primera nota.' }}
+                {{ hasFilters() ? 'Prueba con otros filtros.' : 'Comienza creando tu primera nota.' }}
             </p>
             <Link
                 :href="route('notes.create')"
@@ -121,6 +167,14 @@ const badgeClass = (color) => colorClasses[color] || colorClasses.blue;
                             >
                                 {{ note.folder }}
                             </span>
+                            <span
+                                v-for="tag in note.tags || []"
+                                :key="tag.id"
+                                class="inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium"
+                                :class="badgeClass(tag.color)"
+                            >
+                                #{{ tag.name }}
+                            </span>
                             <span v-if="note.is_favorite" class="text-xs text-amber-500" title="Favorita">★</span>
                         </div>
                         <p class="mt-1 line-clamp-2 text-sm text-gray-500 dark:text-gray-400">{{ note.content }}</p>
@@ -129,6 +183,15 @@ const badgeClass = (color) => colorClasses[color] || colorClasses.blue;
                         </p>
                     </div>
                     <div class="flex shrink-0 items-center gap-2 text-sm">
+                        <button
+                            type="button"
+                            :title="note.is_favorite ? 'Quitar de favoritos' : 'Marcar como favorita'"
+                            class="rounded px-2 py-1 text-lg leading-none hover:bg-amber-50 dark:hover:bg-amber-900/30"
+                            :class="note.is_favorite ? 'text-amber-500' : 'text-gray-400 hover:text-amber-500'"
+                            @click="toggleFavorite(note)"
+                        >
+                            {{ note.is_favorite ? '★' : '☆' }}
+                        </button>
                         <Link :href="route('notes.show', note.id)" class="rounded px-2 py-1 text-blue-600 hover:bg-blue-50 dark:text-blue-400 dark:hover:bg-blue-900/30">Ver</Link>
                         <Link :href="route('notes.edit', note.id)" class="rounded px-2 py-1 text-gray-600 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-700">Editar</Link>
                         <button type="button" class="rounded px-2 py-1 text-red-600 hover:bg-red-50 dark:text-red-400 dark:hover:bg-red-900/30" @click="deleteNote(note.id)">Eliminar</button>

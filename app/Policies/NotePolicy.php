@@ -30,4 +30,20 @@ class NotePolicy
     {
         return $user->id === $note->user_id;
     }
+
+    /**
+     * Determine whether the user can restore a soft deleted note.
+     */
+    public function restore(User $user, Note $note): bool
+    {
+        return $user->id === $note->user_id;
+    }
+
+    /**
+     * Determine whether the user can permanently delete the note.
+     */
+    public function forceDelete(User $user, Note $note): bool
+    {
+        return $user->id === $note->user_id;
+    }
 }

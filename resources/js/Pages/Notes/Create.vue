@@ -5,12 +5,14 @@ import { ref } from 'vue';
 
 const props = defineProps({
     folders: Array,
+    tags: { type: Array, default: () => [] },
 });
 
 const form = useForm({
     title: '',
     content: '',
     folder_id: '',
+    tags: [],
     color: 'blue',
     is_favorite: false,
     latitude: 0,
@@ -18,6 +20,15 @@ const form = useForm({
 });
 
 const locationStatus = ref('');
+
+const colorClasses = {
+    blue: 'bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200',
+    green: 'bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200',
+    purple: 'bg-purple-100 text-purple-800 dark:bg-purple-900 dark:text-purple-200',
+    orange: 'bg-orange-100 text-orange-800 dark:bg-orange-900 dark:text-orange-200',
+};
+
+const badgeClass = (color) => colorClasses[color] || colorClasses.blue;
 
 const useMyLocation = () => {
     if (!navigator.geolocation) {
@@ -112,6 +123,31 @@ const submit = () => form.post(route('notes.store'));
                     <input id="is_favorite" v-model="form.is_favorite" type="checkbox" class="h-4 w-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500" />
                     <label for="is_favorite" class="ml-2 text-sm text-gray-700 dark:text-gray-300">Marcar como favorita</label>
                 </div>
+
+                <fieldset class="rounded-md border border-gray-200 p-4 dark:border-gray-600">
+                    <legend class="px-1 text-sm font-medium text-gray-700 dark:text-gray-300">Etiquetas</legend>
+                    <div v-if="props.tags.length === 0" class="text-sm text-gray-500 dark:text-gray-400">
+                        Todavía no tienes etiquetas. Puedes crearlas desde el menú «Etiquetas».
+                    </div>
+                    <div v-else class="flex flex-wrap gap-3">
+                        <label
+                            v-for="tag in props.tags"
+                            :key="tag.id"
+                            class="flex items-center gap-2 rounded-full border border-gray-200 px-3 py-1 text-sm text-gray-700 dark:border-gray-600 dark:text-gray-300"
+                        >
+                            <input
+                                v-model="form.tags"
+                                type="checkbox"
+                                :value="tag.id"
+                                class="h-4 w-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500"
+                            />
+                            <span :class="badgeClass(tag.color)">{{ tag.name }}</span>
+                        </label>
+                    </div>
+                    <p v-if="form.errors.tags || form.errors['tags.0']" class="mt-2 text-sm text-red-600 dark:text-red-400">
+                        {{ form.errors.tags || form.errors['tags.0'] }}
+                    </p>
+                </fieldset>
 
                 <fieldset class="rounded-md border border-gray-200 p-4 dark:border-gray-600">
                     <legend class="px-1 text-sm font-medium text-gray-700 dark:text-gray-300">Ubicación</legend>
